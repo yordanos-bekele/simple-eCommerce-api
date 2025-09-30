@@ -1,51 +1,36 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Transactions } from 'src/transaction/transaction.entity';
-import { User } from 'src/user/user.entity';
 import { Repository } from 'typeorm';
-import { AdjustProductDto } from './dto/adjust-Product.dto';
-import { CreateProductDto } from './dto/create-product.dto';
-import { Product } from './product.entity';
+import { Product } from './Product.entity';
+import { CreateProductDto } from 'src/dto/product.dto';
 
 @Injectable()
 export class ProductService {
     constructor(
-    @InjectRepository(Product) private productsRepository: Repository<Product>,
-    @InjectRepository(User) private usersRepository: Repository<User>,
-    @InjectRepository(Transactions) private transactionsRepository: Repository<Transactions>,
-  ) {}
+        @InjectRepository(Product) 
+        private productRepo: Repository<Product>,
+    ){}
+    async findAll(): Promise<Product[]> {
+        return await this.productRepo.find();
+    }
 
-  async createProduct(incomingData: CreateProductDto) {
-    if (incomingData && incomingData.stock < 0) throw new BadRequestException('Initial stock cannot be negative');
-    const existingProduct = await this.productsRepository.findOneBy({ productName: incomingData.productName });
-    if (existingProduct) throw new BadRequestException('Product with this name already exists');
-    const product = this.productsRepository.create(incomingData);
-    return this.productsRepository.save(product);
-  }
+    search(term: string){
+        return this.productRepo.createQueryBuilder('p')
+            .where('p.title ILIKE :t OR p.description ILIKE :t', {t: `%${term}%` })
+            .limit(20)
+            .getMany();
+    }
 
-  async adjustProduct(dataUpdate: AdjustProductDto) {
-    const product = await this.productsRepository.findOne({ where: { id: dataUpdate.productId } });
-    if (!product) throw new NotFoundException('Product not found');
+    create(data: Partial<Product>) {
+        const p = this.productRepo.create(data);
+        return this.productRepo.save(p);
+    }
 
-    const user = await this.usersRepository.findOne({ where: { id: dataUpdate.userId } });
-    if (!user) throw new NotFoundException('User not found');
-
-    product.stock += dataUpdate.amount;
-    if (product.stock < 0) throw new BadRequestException('Insufficient stock');
-
-    const tx = this.transactionsRepository.create({
-      user,
-      product,
-      amount: dataUpdate.amount,
-    });
-
-    await this.transactionsRepository.save(tx);
-    return this.productsRepository.save(product);
-  }
-
-  async getStatus(productId: number) {
-    const product = await this.productsRepository.findOne({ where: { id: productId } });
-    if (!product) throw new NotFoundException('Product not found');
-    return product;
-  }
+    //for developement seed
+    async seedSample(){
+        const exits = await this.productRepo.count();
+        if (exits) return ;
+        await this.create({title: 'Goffen 100mg', description: 'Expensive pain killer for the rich only', priceCents: 1999, stock: 100, imageUrl: 'https://m.media-amazon.com/images/I/61bG6O6KqkL._AC_SX679_.jpg'})
+        await this.create({title: "paracetamol", description: "Cheaper Pain killer for the broke", priceCents: 999, stock: 200, imageUrl: 'https://m.media-amazon.com/images/I/61bG6O6KqkL._AC_SX679_.jpg'})
+    }
 }

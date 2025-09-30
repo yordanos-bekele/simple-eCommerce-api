@@ -1,14 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UserModule } from './user/user.module';
-import { TransactionModule } from './transaction/transaction.module';
-import { ProductModule } from './product/product.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { Product } from './product/product.entity';
-import { Transactions } from './transaction/transaction.entity';
-import { User } from './user/user.entity';
+import { ProductModule } from './product/product.module';
+import { Product } from './product/Product.entity';
+import { TelegramModule } from './telegram/telegram.module';
+
 
 
 @Module({
@@ -25,11 +23,13 @@ import { User } from './user/user.entity';
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),
-        entities: [User, Product, Transactions],
-        synchronize: true,
-        migrations: ['src/database/migrations/*.ts'],
+        entities: [Product],
+        synchronize: false,
+        migrations: [__dirname + "/migrations/*{.js,.ts}"],
       }),
-    }),UserModule, TransactionModule, ProductModule],
+    }),
+    ProductModule,
+    TelegramModule,],
   controllers: [AppController],
   providers: [AppService],
 })

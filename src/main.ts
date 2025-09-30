@@ -22,12 +22,10 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
   const config = new DocumentBuilder()
-    .setTitle('Simple E-Commerce API')
+    .setTitle('Telegram commerce API')
     .setDescription('API for users, products and transactions')
     .setVersion('1.0')
-    .addTag('users')
-    .addTag('products')
-    .addTag('transactions')
+    .addTag("product")
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);

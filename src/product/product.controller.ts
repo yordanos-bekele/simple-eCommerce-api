@@ -1,30 +1,24 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { AdjustProductDto } from './dto/adjust-Product.dto';
-import { CreateProductDto } from './dto/create-product.dto';
+import { Controller, Get, Post, Query } from '@nestjs/common';
 import { ProductService } from './product.service';
 
-
-@ApiTags('Products')
-@Controller('products')
+@Controller('product')
 export class ProductController {
+     constructor(
+        private productService: ProductService
+    ){}
+    @Get()
+    findAll(){
 
-  constructor(private readonly productsService: ProductService) {}
+        return this.productService.findAll()
+    }
 
-  @Post()
-  create(@Body() dto: CreateProductDto) {
-    return this.productsService.createProduct(dto);
-  }
+    @Get("search")
+    search(@Query('term') term:string){
+        return this.productService.search(term || "");
+    }
 
-  @Put('adjust')
-  adjust(@Body() dto: AdjustProductDto) {
-    return this.productsService.adjustProduct(dto);
-  }
-
-  @Get('status/:productId')
-  getStatus(@Param('productId') productId: number) {
-    return this.productsService.getStatus(productId);
-  }
-
-  
+    @Post('seed')
+    seed(){
+        return this.productService.seedSample()
+    }
 }

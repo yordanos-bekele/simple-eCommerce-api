@@ -1,11 +1,9 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { User } from '../user/user.entity';
-import { Product } from '../product/product.entity';
-import { Transactions } from '../transaction/transaction.entity';
-import * as dotenv from 'dotenv';
+import {config} from 'dotenv';
+import { Product } from 'src/product/Product.entity';
 
-dotenv.config();
+config();
 export const AppDataSource = new DataSource({
   type: 'postgres',
   host: process.env.DB_HOST || 'db',
@@ -13,7 +11,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME || 'postgres',
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'simple_ecommerce',
-  entities: [User, Product, Transactions],
-  migrations: ['src/database/migrations/*.ts'],
-  synchronize: true, // because i am in development phase
+  entities: [Product],
+  migrations: [__dirname + "/migrations/*{.js,.ts}"],
+  synchronize: false, // because i am in development phase
 });
